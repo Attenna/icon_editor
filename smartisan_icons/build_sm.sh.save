@@ -1,0 +1,117 @@
+#!/bin/bash
+set -e
+
+# ========== 配置 ==========
+THEME_NAME="Smartisan-Yaru-Blue"
+SRC_DIR="$PWD"
+DEST_DIR="$HOME/.local/share/icons/$THEME_NAME"
+SIZES=("48x48" "256x256")
+
+# ========== 权威映射表（来自你本机 Ubuntu 图标规范） ==========
+declare -A ICON_MAP=(
+    # 系统应用
+    ["文件管理器"]="org.gnome.Nautilus"
+    ["便签"]="org.gnome.TextEditor"
+    ["计算器"]="org.gnome.Calculator"
+    ["时钟"]="org.gnome.clocks"
+    ["日历"]="org.gnome.Calendar"
+    ["设置"]="org.gnome.Settings"
+    ["相册"]="org.gnome.Loupe"
+    ["音乐"]="org.gnome.Rhythmbox3"
+    ["浏览器"]="firefox"
+    ["应用商店"]="org.gnome.Software"
+    ["垃圾清理"]="org.gnome.SystemMonitor"
+    ["天气"]="org.gnome.Weather"
+    ["录音机"]="org.gnome.SoundRecorder"
+    ["屏幕录像"]="org.gnome.Screenshot"
+    ["远程协助"]="org.remmina.Remmina"
+
+    # 锤子特色
+    ["一步"]="one-step"
+    ["大爆炸"]="big-bang"
+    ["闪念胶囊"]="capsule"
+    ["无限屏（Beta）"]="infinite-screen"
+    ["Smartisan 更新"]="smartisan-update"
+    ["Smartisan 输入法"]="smartisan-input"
+    ["写作 Beta"]="org.gnome.Papers"
+    ["卡包"]="card-wallet"
+    ["指南针"]="compass"
+    ["搜索"]="search"
+    ["电话"]="phone"
+    ["短信"]="messages"
+    ["邮件"]="mail"
+    ["白板"]="whiteboard"
+    ["用户反馈"]="feedback"
+    ["手机管理"]="security-center"
+
+    # 锤子官方
+    ["锤子商城"]="smartisan-store"
+    ["锤子科技论坛"]="smartisan-forum"
+    ["锤子阅读"]="smartisan-reader"
+
+    # 第三方
+    ["com.tencent.mm.icon"]="wechat"
+    ["com.tencent.mobileqq.com.tencent.mobileqq"]="qq"
+    ["org.mozilla.firefox.icon"]="firefox"
+    ["com.android.camera"]="camera"
+    ["com.valvesoftware.android.steam.community.f1805d7db7ff7fce69fc813cf9169894"]="steam"
+
+    # 工具
+    ["CloudSyncShare"]="cloud-sync-share"
+    ["Desktop"]="show-desktop"
+    ["HandShaker"]="handshaker"
+)
+
+# ========== 清理并创建目录（用户目录，无权限） ==========
+rm -rf "$DEST_DIR"
+mkdir -p "$DEST_DIR"
+for size in "${SIZES[@]}"; do
+    mkdir -p "$DEST_DIR/$size/apps"
+done
+
+# ========== 主题配置 ==========
+cat > "$DEST_DIR/index.theme" <<EOF
+[Icon Theme]
+Name=$THEME_NAME
+Comment=Smartisan R2 Icons (Yaru-Blue)
+Inherits=Yaru-blue,Yaru,hicolor
+Example=org.gnome.Nautilus
+Directories=48x48/apps,256x256/apps
+
+[48x48/apps]
+Size=48
+Context=Applications
+Type=Fixed
+
+[256x256/apps]
+Size=256
+Context=Applications
+Type=Fixed
+EOF
+
+# ========== 批量处理图标：去版本号 + 映射 + 缩放 ==========
+process_icon() {
+    local png="$1"
+    local raw=$(basename "$png" .png)
+    local pure="${raw%%_*}"
+    local target
+
+    if [[ -n "${ICON_MAP[$pure]}" ]]; then
+        target="${ICON_MAP[$pure]}"
+    else
+        target=$(echo "$pure" | tr ' ' '-' | tr -d '（）')
+    fi
+
+    for size in "${SIZES[@]}"; do
+        convert "$png" -resize "${size}"\> -background none \
+            "$DEST_DIR/$size/apps/$target.png" 2>/dev/null
+    done
+    echo "✅ $raw → $target"
+}
+
+# 处理所有 PNG
+for png in "$SRC_DIR"/*.png; do
+    [ -e "$png" ] && prdone
+
+# ========== 用户级更新图标缓存 ==========
+gtk-update-icon-cache -f -t "$DEST
