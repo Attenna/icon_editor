@@ -129,11 +129,3 @@ MIT © [Attenna](https://github.com/Attenna)
 
 </div>
 ```
-
-保存为 `README.md`，然后重新推送：
-
-```bash
-git add README.md
-git commit -m "Add beautiful README"
-git push
-```
